@@ -368,6 +368,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .stop-box summary:focus-visible { outline:3px solid var(--green); outline-offset:2px; border-radius:4px; }
   .stop-value { font-weight:400; color:var(--muted); overflow-wrap:anywhere; }
   .stop-hint { margin-top:6px; font-size:11px; color:var(--muted); }
+  /* "−" AND "+" BESIDE A FIELD: one control [− | field | +], with the field's line ("du fyller …")
+     under all three. In the markup the line stands between the field and "+", so it stays the
+     field's next element. The buttons are 44 px targets in the field's height; a button that cannot
+     step is lighter (only its sign fades, so the focus ring keeps its strength), stays in the Tab
+     order and does nothing. Beløb gets the same height, so a row of fields lines up. At "från ålder"
+     the control holds the field and its two buttons only; the year line stands under the control. */
+  .sc0-row { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-bottom:6px; }
+  .sc3-row { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+  .sc0-row .calc-input, .sc3-row .calc-input { min-height:44px; }
+  .stepper { display:grid; grid-template-columns:44px minmax(0, 1fr) 44px; }
+  .stepper > .calc-input { grid-column:2; grid-row:1; min-width:0; min-height:44px; text-align:center; padding-left:2px; padding-right:2px; border-radius:0; }
+  .stepper > .year-under { grid-column:1 / -1; grid-row:2; }
+  .step-btn { grid-row:1; width:44px; min-height:44px; padding:0; border:none; background:var(--green-pale); color:var(--green); cursor:pointer; touch-action:manipulation; display:flex; align-items:center; justify-content:center; }
+  .step-btn.step-down { grid-column:1; border-radius:8px 0 0 8px; }
+  .step-btn.step-up { grid-column:3; border-radius:0 8px 8px 0; }
+  .step-btn svg { width:16px; height:16px; display:block; }
+  .step-btn:hover { filter:brightness(0.95); }
+  .step-btn:active { filter:brightness(0.9); }
+  .step-btn:focus-visible { position:relative; z-index:1; }
+  .step-btn[aria-disabled="true"] { background:#eef7f0; cursor:default; filter:none; }
+  .step-btn[aria-disabled="true"] svg { opacity:0.35; }
+  /* Phone and a little wider: Sommarjobb's Beløb on a row of its own, the two years side by side under
+     it (below about 520 px three fields side by side leave a year too little room, so the change to
+     three comes at 561 px, with a margin); on a very narrow screen every field gets its own
+     row, so a year is never cut. */
+  @media (max-width: 560px) {
+    .sc0-row { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .sc0-row > .amount-cell { grid-column:1 / -1; }
+  }
+  @media (max-width: 359px) {
+    .sc0-row, .sc3-row { grid-template-columns:minmax(0, 1fr); }
+  }
+  /* Read by screen readers only (what a press on "−" or "+" did). */
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
 
   .result-card { border-radius:12px; padding:18px 20px; margin-bottom:10px; }
   .result-card.primary { background:var(--green); color:white; }
@@ -479,7 +513,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="stat-strip">
   <div class="stat"><div class="stat-num">40 år</div><div class="stat-label" data-i18n="stat1">Ekonomisk frihet</div></div>
   <div class="stat"><div class="stat-num">20%</div><div class="stat-label" data-i18n="stat2">Investera av nettolönen</div></div>
-  <div class="stat"><div class="stat-num">7%</div><div class="stat-label" data-i18n="stat3">Antagen avkastning/år</div></div>
+  <div class="stat"><div class="stat-num" data-rate="nominal">7%</div><div class="stat-label" data-i18n="stat3">Antagen avkastning/år</div></div>
 </div>
 
 <div class="content" role="main">
@@ -529,7 +563,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </div>
       <div class="card">
         <div class="card-title"><span class="icon" aria-hidden="true">💳</span> <span data-i18n="s3-li5-title">Betala av dyr skuld innan du investerar</span></div>
-        <div class="card-text" data-i18n="s3-li5-text">Tumregeln: har du lån med över 4% ränta (snabblån, SMS-lån, kreditkort) — betala dem FÖRST. Du kan inte tjäna 7% på börsen om du betalar 20% i ränta. CSN-lån och bolån är undantag — deras ränta är låg nog att investera parallellt.</div>
+        <div class="card-text" data-i18n="s3-li5-text">Tumregeln: har du lån med över 4% ränta (snabblån, SMS-lån, kreditkort) — betala dem FÖRST. Du kan inte tjäna <span data-rate="nominal">7%</span> på börsen om du betalar 20% i ränta. CSN-lån och bolån är undantag — deras ränta är låg nog att investera parallellt.</div>
       </div>
       <div class="card">
         <div class="card-title"><span class="icon" aria-hidden="true">🛡️</span> <span data-i18n="s3-li2-title">Ha alltid en buffert</span></div>
@@ -654,17 +688,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       <!-- INFLATION TOGGLE — segmented control -->
       <div style="background:var(--sand);border-radius:12px;padding:10px 14px;margin-bottom:16px;">
-        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-align:center;" id="infl-desc" data-i18n="infl-desc-off">Antagande: 7% avkastning per år, före inflation</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-align:center;" id="infl-desc" data-i18n="infl-desc-off">Antagande: <span data-rate="nominal">7%</span> avkastning per år, före inflation</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
           <button onclick="leaveFocusedInput();if(useInflation)toggleInflation()" id="infl-btn-no" aria-pressed="true"
             style="padding:10px 6px;border-radius:8px;border:2px solid var(--green);background:var(--green);color:white;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">
             <div style="font-size:10px;" data-i18n="infl-label-off">Utan inflation</div>
-            <div style="font-size:15px;font-weight:800;">7%</div>
+            <div style="font-size:15px;font-weight:800;" data-rate="nominal">7%</div>
           </button>
           <button onclick="leaveFocusedInput();if(!useInflation)toggleInflation()" id="infl-btn-yes" aria-pressed="false"
             style="padding:10px 6px;border-radius:8px;border:2px solid transparent;background:white;color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">
             <div style="font-size:10px;" data-i18n="infl-label-on">Med inflation</div>
-            <div style="font-size:15px;font-weight:800;">5%</div>
+            <div style="font-size:15px;font-weight:800;" data-rate="real">5%</div>
           </button>
         </div>
       </div>
@@ -741,20 +775,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       <!-- SC0: Sommarjobb — engångsbelopp + år -->
       <div id="sc0-lump-fields" style="margin-top:10px;">
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:6px;">
-          <div>
+        <div class="sc0-row">
+          <div class="amount-cell">
             <label class="calc-label" for="lumpSumSc0" data-i18n="lbl-lump">Belopp (kr)</label>
             <input type="text" inputmode="numeric" id="lumpSumSc0" value="3000" class="calc-input" onblur="onSc0LumpChange()" oninput="onSc0LumpChange()">
           </div>
           <div>
             <label class="calc-label" for="startYearSc0" data-i18n="lbl-start">Startår</label>
-            <input type="text" inputmode="numeric" id="startYearSc0" value="2026" class="calc-input" oninput="showYouTurn()" onblur="onSc0LumpChange()">
-            <span class="year-under you-turn" id="youTurnStartSc0"></span>
+            <div class="stepper">
+              <button type="button" id="startYearSc0-minus" class="step-btn step-down" aria-label="Startår ett år tidigare" aria-disabled="true" onmousedown="event.preventDefault()" onclick="stepField('startYearSc0', -1)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg></button>
+              <input type="text" inputmode="numeric" id="startYearSc0" value="2026" class="calc-input" oninput="showYouTurn()" onblur="onSc0LumpChange()">
+              <span class="year-under you-turn" id="youTurnStartSc0"></span>
+              <button type="button" id="startYearSc0-plus" class="step-btn step-up" aria-label="Startår ett år senare" onmousedown="event.preventDefault()" onclick="stepField('startYearSc0', 1)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M8 3v10" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg></button>
+            </div>
           </div>
           <div>
             <label class="calc-label" for="endYearSc0" data-i18n="lbl-end">Slutår</label>
-            <input type="text" inputmode="numeric" id="endYearSc0" value="2030" class="calc-input" oninput="showYouTurn()" onblur="onSc0LumpChange()">
-            <span class="year-under you-turn" id="youTurnEndSc0"></span>
+            <div class="stepper">
+              <button type="button" id="endYearSc0-minus" class="step-btn step-down" aria-label="Slutår ett år tidigare" onmousedown="event.preventDefault()" onclick="stepField('endYearSc0', -1)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg></button>
+              <input type="text" inputmode="numeric" id="endYearSc0" value="2030" class="calc-input" oninput="showYouTurn()" onblur="onSc0LumpChange()">
+              <span class="year-under you-turn" id="youTurnEndSc0"></span>
+              <button type="button" id="endYearSc0-plus" class="step-btn step-up" aria-label="Slutår ett år senare" onmousedown="event.preventDefault()" onclick="stepField('endYearSc0', 1)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M8 3v10" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg></button>
+            </div>
           </div>
         </div>
         <div id="sc0-year-msg" class="field-msg"></div>
@@ -777,7 +819,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="year-range" data-for-button="1" style="display:none;margin-top:0;">
           <div>
             <label class="calc-label" for="fromAgeSc1" data-i18n="lbl-from-dt">Deltidsjobb från ålder</label>
-            <input type="text" inputmode="numeric" id="fromAgeSc1" value="18" class="calc-input" oninput="onFromAgeInput(1)" onblur="onFromAgeLeave()" aria-describedby="fromYearSc1 fromHintSc1">
+            <div class="stepper">
+              <button type="button" id="fromAgeSc1-minus" class="step-btn step-down" aria-label="Deltidsjobb från ålder ett år lägre" aria-disabled="true" onmousedown="event.preventDefault()" onclick="stepField('fromAgeSc1', -1)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg></button>
+              <input type="text" inputmode="numeric" id="fromAgeSc1" value="18" class="calc-input" oninput="onFromAgeInput(1)" onblur="onFromAgeLeave()" aria-describedby="fromYearSc1 fromHintSc1">
+              <button type="button" id="fromAgeSc1-plus" class="step-btn step-up" aria-label="Deltidsjobb från ålder ett år högre" onmousedown="event.preventDefault()" onclick="stepField('fromAgeSc1', 1)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M8 3v10" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg></button>
+            </div>
             <span class="year-under" id="fromYearSc1">år 2026</span>
           </div>
           <div>
@@ -788,7 +834,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="year-range" data-for-button="2" style="margin-top:0;">
           <div>
             <label class="calc-label" for="fromAgeSc2" data-i18n="lbl-from-lon">Lön från ålder</label>
-            <input type="text" inputmode="numeric" id="fromAgeSc2" value="23" class="calc-input" oninput="onFromAgeInput(2)" onblur="onFromAgeLeave()" aria-describedby="fromYearSc2 fromHintSc2">
+            <div class="stepper">
+              <button type="button" id="fromAgeSc2-minus" class="step-btn step-down" aria-label="Lön från ålder ett år lägre" onmousedown="event.preventDefault()" onclick="stepField('fromAgeSc2', -1)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg></button>
+              <input type="text" inputmode="numeric" id="fromAgeSc2" value="23" class="calc-input" oninput="onFromAgeInput(2)" onblur="onFromAgeLeave()" aria-describedby="fromYearSc2 fromHintSc2">
+              <button type="button" id="fromAgeSc2-plus" class="step-btn step-up" aria-label="Lön från ålder ett år högre" onmousedown="event.preventDefault()" onclick="stepField('fromAgeSc2', 1)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M8 3v10" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg></button>
+            </div>
             <span class="year-under" id="fromYearSc2">år 2031</span>
           </div>
           <div>
@@ -826,37 +876,44 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       <!-- SC3: Engångsbelopp -->
       <div id="sc3-lump-fields" style="display:none;margin-top:10px;">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="sc3-row">
           <div>
             <label class="calc-label" for="lumpSumSc3" data-i18n="lbl-lump">Belopp (kr)</label>
             <input type="number" id="lumpSumSc3" value="0" min="0" max="10000000" step="1000" class="calc-input" oninput="calcGrowth()" placeholder="0">
           </div>
           <div>
             <label class="calc-label" for="lumpYearSc3" data-i18n="lbl-lump-year">Investeringsår</label>
-            <input type="text" inputmode="numeric" id="lumpYearSc3" value="2026" class="calc-input" oninput="showYouTurn()" onblur="calcGrowth()">
-            <span class="year-under you-turn" id="youTurnLumpSc3"></span>
+            <div class="stepper">
+              <button type="button" id="lumpYearSc3-minus" class="step-btn step-down" aria-label="Investeringsår ett år tidigare" aria-disabled="true" onmousedown="event.preventDefault()" onclick="stepField('lumpYearSc3', -1)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg></button>
+              <input type="text" inputmode="numeric" id="lumpYearSc3" value="2026" class="calc-input" oninput="showYouTurn()" onblur="calcGrowth()">
+              <span class="year-under you-turn" id="youTurnLumpSc3"></span>
+              <button type="button" id="lumpYearSc3-plus" class="step-btn step-up" aria-label="Investeringsår ett år senare" onmousedown="event.preventDefault()" onclick="stepField('lumpYearSc3', 1)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M8 3v10" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg></button>
+            </div>
           </div>
         </div>
         <div id="sc3-year-msg" class="field-msg"></div>
         <div style="margin-top:6px;font-size:11px;color:var(--muted);" data-i18n="lump-hint">Har du sparade pengar som du vill investera på en gång? Ange belopp och år — beräkningen visar vad just det beloppet växer till.</div>
       </div>
 
+      <!-- What a press on "−" or "+" did, read aloud by screen readers -->
+      <div id="step-live" class="sr-only" role="status" aria-live="polite"></div>
+
       <!-- RESULTS -->
       <div id="results" style="margin-top:20px;"></div>
 
       <!-- MINI INFLATION TOGGLE — same segmented control -->
       <div style="margin-top:10px;background:var(--sand);border-radius:12px;padding:10px 14px;">
-        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-align:center;" id="infl-desc2" data-i18n="infl-desc-off">Antagande: 7% avkastning per år, före inflation</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-align:center;" id="infl-desc2" data-i18n="infl-desc-off">Antagande: <span data-rate="nominal">7%</span> avkastning per år, före inflation</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
           <button onclick="leaveFocusedInput();if(useInflation)toggleInflation()" onmousedown="event.preventDefault()" id="infl-btn-no2" aria-pressed="true"
             style="padding:10px 6px;border-radius:8px;border:2px solid var(--green);background:var(--green);color:white;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">
             <div style="font-size:10px;" data-i18n="infl-label-off">Utan inflation</div>
-            <div style="font-size:15px;font-weight:800;">7%</div>
+            <div style="font-size:15px;font-weight:800;" data-rate="nominal">7%</div>
           </button>
           <button onclick="leaveFocusedInput();if(!useInflation)toggleInflation()" onmousedown="event.preventDefault()" id="infl-btn-yes2" aria-pressed="false"
             style="padding:10px 6px;border-radius:8px;border:2px solid transparent;background:white;color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;text-align:center;">
             <div style="font-size:10px;" data-i18n="infl-label-on">Med inflation</div>
-            <div style="font-size:15px;font-weight:800;">5%</div>
+            <div style="font-size:15px;font-weight:800;" data-rate="real">5%</div>
           </button>
         </div>
       </div>
@@ -873,7 +930,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div style="margin-top:16px;background:var(--sand);border-radius:10px;padding:14px 16px;">
         <div style="font-size:15px;font-weight:600;color:var(--ink);margin-bottom:10px;" data-i18n="swr-label-on">Månatligt uttag när du slutat sätta in pengar</div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <div style="font-size:12px;color:var(--muted);" id="swr-desc" data-i18n="swr-desc-4pct">4%-regeln: att ta ut 4% av portföljen per år har historiskt oftast räckt i 30 år (Trinity-studien, USA).</div>
+          <div style="font-size:12px;color:var(--muted);" id="swr-desc" data-i18n="swr-desc-4pct">4%-regeln: att ta ut <span data-rate="swr">4%</span> av portföljen per år har historiskt oftast räckt i 30 år (Trinity-studien, USA).</div>
           <div style="font-size:11px;color:var(--muted);margin-top:4px;font-style:italic;" data-i18n="swr-isk-note">💡 Uttag från ISK är skattefria. Schablonskatten (2026: 1,065% per år på det som överstiger 300 000 kr) betalas varje år och ingår inte i beräkningen.</div>
         </div>
 
@@ -912,7 +969,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
 
   <div id="disclaimer" style="margin-top:20px; font-size:12px; color:var(--muted); line-height:1.55;" data-i18n="s5-disclaimer">
-    <strong>Allmän information — inte personlig rådgivning.</strong> Inget här är anpassat efter din situation. Siffrorna är räkneexempel, inte prognoser. De bygger på antaganden: vald avkastning (7% före inflation eller 5% efter inflation) och 4%-regeln. Historisk avkastning är ingen garanti för framtida avkastning, och du kan förlora pengar, även i indexfonder. Banker, nätmäklare och fonder som guiden nämner är bara exempel. Beloppen är i svenska kronor (SEK) och beräknade efter svenska regler. I Danmark gäller andra skatter och konton. Vill du ha råd om just din situation: prata med din bank eller en rådgivare som har tillstånd från Finansinspektionen (i Danmark: Finanstilsynet), och gör din egen research.
+    <strong>Allmän information — inte personlig rådgivning.</strong> Inget här är anpassat efter din situation. Siffrorna är räkneexempel, inte prognoser. De bygger på antaganden: vald avkastning (<span data-rate="nominal">7%</span> före inflation eller <span data-rate="real">5%</span> efter inflation) och 4%-regeln. Historisk avkastning är ingen garanti för framtida avkastning, och du kan förlora pengar, även i indexfonder. Banker, nätmäklare och fonder som guiden nämner är bara exempel. Beloppen är i svenska kronor (SEK) och beräknade efter svenska regler. I Danmark gäller andra skatter och konton. Vill du ha råd om just din situation: prata med din bank eller en rådgivare som har tillstånd från Finansinspektionen (i Danmark: Finanstilsynet), och gör din egen research.
   </div>
 
   <p id="privacy" class="privacy-note" data-i18n="s5-privacy">
@@ -1004,6 +1061,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       'sc3-tag': 'Engångsbelopp',
       'lbl-lump': 'Belopp (kr)',
       'lbl-lump-year': 'Investeringsår',
+      'step-earlier': 'ett år tidigare', 'step-later': 'ett år senare',
+      'step-lower': 'ett år lägre', 'step-higher': 'ett år högre',
       'lbl-from-dt': 'Deltidsjobb från ålder', 'lbl-from-lon': 'Lön från ålder',
       'lbl-to-dt': 'Deltidsjobb till', 'lbl-to-lon': 'Lön till',
       'hint-from-dt': 'Förslaget är din ålder. Skriv en annan ålder om du börjar senare.',
@@ -1012,13 +1071,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       'stop-hint': 'Tomt fält: du sätter in pengar fram till målåldern. Slutar du tidigare räknar kalkylatorn med att pengarna växer vidare till målåldern utan nya insättningar.',
       'lump-hint': 'Har du sparade pengar som du vill investera på en gång? Ange belopp och år — beräkningen visar vad just det beloppet växer till.',
       'swr-label-on': 'Månatligt uttag när du slutat sätta in pengar',
-      'swr-desc-4pct': '4%-regeln: att ta ut 4% av portföljen per år har historiskt oftast räckt i 30 år (Trinity-studien, USA).',
+      'swr-desc-4pct': '4%-regeln: att ta ut <span data-rate="swr">4%</span> av portföljen per år har historiskt oftast räckt i 30 år (Trinity-studien, USA).',
       'swr-isk-note': '💡 Uttag från ISK är skattefria. Schablonskatten (2026: 1,065% per år på det som överstiger 300 000 kr) betalas varje år och ingår inte i beräkningen.',
       'swr-input-label': 'Önskat uttag per månad (kr)',
       'swr-ref-label': 'Riktmärke (eget antagande)',
       'swr-ref-text': 'Bekvämt liv: ca 20&nbsp;000–25&nbsp;000 kr/mån (ensamstående)',
       'swr-lasts-shrinks': 'Pengarna räcker hela livet om avkastningen håller, men portföljen krymper varje år.',
-      's5-disclaimer': '<strong>Allmän information — inte personlig rådgivning.</strong> Inget här är anpassat efter din situation. Siffrorna är räkneexempel, inte prognoser. De bygger på antaganden: vald avkastning (7% före inflation eller 5% efter inflation) och 4%-regeln. Historisk avkastning är ingen garanti för framtida avkastning, och du kan förlora pengar, även i indexfonder. Banker, nätmäklare och fonder som guiden nämner är bara exempel. Beloppen är i svenska kronor (SEK) och beräknade efter svenska regler. I Danmark gäller andra skatter och konton. Vill du ha råd om just din situation: prata med din bank eller en rådgivare som har tillstånd från Finansinspektionen (i Danmark: Finanstilsynet), och gör din egen research.',
+      's5-disclaimer': '<strong>Allmän information — inte personlig rådgivning.</strong> Inget här är anpassat efter din situation. Siffrorna är räkneexempel, inte prognoser. De bygger på antaganden: vald avkastning (<span data-rate="nominal">7%</span> före inflation eller <span data-rate="real">5%</span> efter inflation) och 4%-regeln. Historisk avkastning är ingen garanti för framtida avkastning, och du kan förlora pengar, även i indexfonder. Banker, nätmäklare och fonder som guiden nämner är bara exempel. Beloppen är i svenska kronor (SEK) och beräknade efter svenska regler. I Danmark gäller andra skatter och konton. Vill du ha råd om just din situation: prata med din bank eller en rådgivare som har tillstånd från Finansinspektionen (i Danmark: Finanstilsynet), och gör din egen research.',
       's5-privacy': '<strong>Din integritet.</strong> Sidan använder inga cookies och sparar själv ingenting om dig. Siffrorna du skriver in i kalkylatorn stannar i din egen webbläsare. Sidan sparar dem inte och skickar dem ingenstans. Den hämtar inte heller något från andra företag: typsnitten är inbyggda i sidan, och här finns varken besöksstatistik eller annonser. Men sidan ligger på GitHub Pages, och när du besöker den sparar GitHub din IP-adress av säkerhetsskäl. Läs mer i <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" hreflang="en">GitHubs egen beskrivning</a> (på engelska).',
       's5-copyright': '© Din finansiella resa. Guiden får användas för privat bruk. Spridning eller kommersiell användning kräver tillstånd.',
 
@@ -1033,15 +1092,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       's3-li6-title': 'Undvik livsstilsinflation',
       's3-li6-text': 'Varje gång din inkomst ökar — sommarjobb, första jobbet, löneökning — finns en stark frestelse att höja din livsstil i samma takt. Det är en av de vanligaste orsakerna till att man aldrig bygger förmögenhet. Man <em>ser</em> rik ut men blir det aldrig. Regeln: när inkomsten ökar, öka dina investeringar FÖRST. Lev på resten.',
       's3-li5-title': 'Betala av dyr skuld innan du investerar',
-      's3-li5-text': 'Tumregeln: har du lån med över 4% ränta (snabblån, SMS-lån, kreditkort) — betala dem FÖRST. Du kan inte tjäna 7% på börsen om du betalar 20% i ränta. CSN-lån och bolån är undantag — deras ränta är låg nog att investera parallellt.',
+      's3-li5-text': 'Tumregeln: har du lån med över 4% ränta (snabblån, SMS-lån, kreditkort) — betala dem FÖRST. Du kan inte tjäna <span data-rate="nominal">7%</span> på börsen om du betalar 20% i ränta. CSN-lån och bolån är undantag — deras ränta är låg nog att investera parallellt.',
       's4-c5-title': 'De första 100 000 kr är de svåraste',
       's4-c5-text': 'När du når 100 000 kr märker du något magiskt: ränta-på-ränta börjar arbeta på riktigt. Från 100 000 kr till 200 000 kr går fortare än från 0 till 100 000 kr — och med den antagna avkastningen växer portföljen varje år med fler kronor än året innan. Håll ut. Det blir lättare, inte svårare.',
       's4-c6-title': 'Livet förändras — men planen överlever pauser',
       's4-c6-text': 'Studier, föräldraledighet, sjukdom, sabbatsår — det är normalt att göra korta pauser i dina insättningar. Det viktiga är att du <em>inte säljer</em> när du pausar. Pengarna som redan är investerade fortsätter att växa medan du har paus. Starta om när du kan — även om det bara är ett mindre belopp per månad.',
       'infl-label-off': 'Utan inflation',
       'infl-label-on': 'Med inflation',
-      'infl-desc-off': 'Antagande: 7% avkastning per år, före inflation',
-      'infl-desc-on': 'Antagande: 5% avkastning per år, efter inflation (Riksbankens inflationsmål 2%)',
+      'infl-desc-off': 'Antagande: <span data-rate="nominal">7%</span> avkastning per år, före inflation',
+      'infl-desc-on': 'Antagande: <span data-rate="real">5%</span> avkastning per år, efter inflation (Riksbankens inflationsmål 2%)',
       'infl-warning': '<strong>Beloppen är i framtida kronor — inte dagens köpkraft.</strong> Med 2% inflation per år är 1 Mkr år {year} värd ca. {amount} i dagens pengar. Välj <em>Med inflation</em> ovan för att se värdena i dagens köpkraft.',
       'js-total40': 'Samlad portfölj vid {age} år',
       'js-total-invested': 'Totalt insatt',
@@ -1058,7 +1117,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       'js-age-err-range-target': 'Målåldern måste vara mellan 20 och 70 år. Därför kan inget resultat visas. Ändra målåldern.',
       'js-err-other-button': 'Åren under knappen {knap} behöver ändras. Därför kan inget resultat visas. Tryck på knappen {knap} och ändra fältet med meddelandet.',
       'js-err-other-age': 'Ett fält under knappen {knap} behöver ändras. Därför kan inget resultat visas. Tryck på knappen {knap} och ändra fältet med meddelandet.',
-      'js-age-err-nan': 'Fältet {field} innehåller ingen ålder. Därför kan inget resultat visas. Skriv åldern med siffror, t.ex. {ex}.',
+      'js-age-err-nan': 'Fältet "{field}" innehåller ingen ålder. Därför kan inget resultat visas. Skriv åldern med siffror, t.ex. {ex}.',
       'js-from-age-err-young': 'Åldern i "{field}" är lägre än din ålder ({a}). Därför kan inget resultat visas. Ändra åldern till {a} eller högre.',
       'js-from-age-err-old': 'Åldern i "{field}" måste vara under målåldern ({target}), alltså högst {max}. Därför kan inget resultat visas. Ändra åldern eller höj målåldern.',
       'js-age-year': 'år {year}',
@@ -1172,6 +1231,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       'sc0-lump-hint': 'Beløbet investeres én gang om året i perioden — hver indbetaling vokser frem til målalderen.',
       'lbl-lump': 'Beløb (kr.)',
       'lbl-lump-year': 'Investeringsår',
+      'step-earlier': 'et år tidligere', 'step-later': 'et år senere',
+      'step-lower': 'et år lavere', 'step-higher': 'et år højere',
       'lbl-from-dt': 'Deltidsjob fra alder', 'lbl-from-lon': 'Løn fra alder',
       'lbl-to-dt': 'Deltidsjob til', 'lbl-to-lon': 'Løn til',
       'hint-from-dt': 'Forslaget er din alder. Skriv en anden alder, hvis du starter senere.',
@@ -1180,13 +1241,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       'stop-hint': 'Tomt felt: du indbetaler til målalderen. Stopper du før, regner beregneren med, at pengene vokser videre til målalderen uden nye indbetalinger.',
       'lump-hint': 'Har du en opsparing, du vil investere på én gang? Indtast beløb og år — beregningen viser, hvad netop det beløb vokser til.',
       'swr-label-on': 'Månedlig udbetaling, når du er stoppet med at indbetale',
-      'swr-desc-4pct': '4%-reglen: at hæve 4% af porteføljen om året har historisk oftest holdt i 30 år (Trinity-studiet, USA).',
+      'swr-desc-4pct': '4%-reglen: at hæve <span data-rate="swr">4%</span> af porteføljen om året har historisk oftest holdt i 30 år (Trinity-studiet, USA).',
       'swr-isk-note': '💡 Udbetalinger fra en aktiesparekonto koster ingen ekstra skat, fordi skatten betales løbende: 17% af afkastet hvert år. Det gælder kun penge på kontoen. Resten beskattes efter de almindelige regler. Den skat er ikke regnet med her.',
       'swr-input-label': 'Ønsket udbetaling om måneden (kr.)',
       'swr-ref-label': 'Pejlemærke (egen antagelse)',
       'swr-ref-text': 'Et groft bud på et komfortabelt liv: ca. 20.000–25.000 kr./md. (enlig)',
       'swr-lasts-shrinks': 'Pengene rækker hele livet, hvis afkastet holder, men porteføljen skrumper hvert år.',
-      's5-disclaimer': '<strong>Generel information — ikke personlig rådgivning.</strong> Intet her er tilpasset din situation. Tallene er regneeksempler, ikke prognoser. De bygger på antagelser: det valgte afkast (7% før inflation eller 5% efter inflation) og 4%-reglen. Historisk afkast er ingen garanti for fremtidigt afkast, og du kan tabe penge, også i indexfonde. Banker, netmæglere og fonde, som guiden nævner, er kun eksempler. Beløbene er i danske kroner. Tallene er før skat af afkastet. Vil du have råd om netop din situation: tal med din bank eller en rådgiver med tilladelse fra Finanstilsynet, og lav din egen research.',
+      's5-disclaimer': '<strong>Generel information — ikke personlig rådgivning.</strong> Intet her er tilpasset din situation. Tallene er regneeksempler, ikke prognoser. De bygger på antagelser: det valgte afkast (<span data-rate="nominal">7%</span> før inflation eller <span data-rate="real">5%</span> efter inflation) og 4%-reglen. Historisk afkast er ingen garanti for fremtidigt afkast, og du kan tabe penge, også i indexfonde. Banker, netmæglere og fonde, som guiden nævner, er kun eksempler. Beløbene er i danske kroner. Tallene er før skat af afkastet. Vil du have råd om netop din situation: tal med din bank eller en rådgiver med tilladelse fra Finanstilsynet, og lav din egen research.',
       's5-privacy': '<strong>Dit privatliv.</strong> Siden bruger ingen cookies og gemmer ikke selv noget om dig. De tal, du skriver i beregneren, bliver i din egen browser. Siden gemmer dem ikke og sender dem ingen steder hen. Den henter heller ikke noget fra andre virksomheder: skrifttyperne er indbygget i siden, og der er hverken besøgsstatistik eller reklamer. Men siden ligger på GitHub Pages, og når du besøger den, gemmer GitHub din IP-adresse af sikkerhedshensyn. Læs mere i <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" hreflang="en">GitHubs egen beskrivelse</a> (på engelsk).',
       's5-copyright': '© Din finansielle rejse. Guiden må bruges til privat brug. Videredeling eller kommerciel brug kræver tilladelse.',
 
@@ -1201,15 +1262,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       's3-li6-title': 'Undgå livsstilsinflation',
       's3-li6-text': 'Hver gang din indkomst stiger — sommerferiejob, første job, lønforhøjelse — er der en stærk fristelse til at hæve din livsstil i samme takt. Det er en af de hyppigste grunde til at man aldrig opbygger formue — man <em>ser</em> rig ud men bliver det aldrig. Reglen: når indkomsten stiger, øg dine investeringer FØRST. Lev af resten.',
       's3-li5-title': 'Betal dyr gæld inden du investerer',
-      's3-li5-text': 'Tommelfingerreglen: har du lån med over 4% rente (kviklån, SMS-lån, kreditkort) — betal dem FØRST. Du kan ikke tjene 7% på børsen hvis du betaler 20% i rente. SU-lån og boliglån er undtagelser — deres rente er normalt lav nok til at investere parallelt.',
+      's3-li5-text': 'Tommelfingerreglen: har du lån med over 4% rente (kviklån, SMS-lån, kreditkort) — betal dem FØRST. Du kan ikke tjene <span data-rate="nominal">7%</span> på børsen hvis du betaler 20% i rente. SU-lån og boliglån er undtagelser — deres rente er normalt lav nok til at investere parallelt.',
       's4-c5-title': 'De første 100.000 kr. er de sværeste',
       's4-c5-text': 'Når du når 100.000 kr., mærker du noget magisk: rentes rente begynder for alvor at arbejde. Fra 100.000 kr. til 200.000 kr. går hurtigere end fra 0 til 100.000 kr. — og med det estimerede afkast vokser porteføljen hvert år med flere kroner end året før. Hold ud. Det bliver lettere, ikke sværere.',
       's4-c6-title': 'Livet ændrer sig — men planen overlever pauser',
       's4-c6-text': 'Studie, barsel, sygdom, sabbatår — det er normalt at holde korte pauser i dine indbetalinger. Det vigtige er at du <em>ikke sælger</em> når du holder pause. Pengene der allerede er investeret fortsætter med at vokse. Start igen når du kan — selv om det kun er et mindre beløb om måneden.',
       'infl-label-off': 'Uden inflation',
       'infl-label-on': 'Med inflation',
-      'infl-desc-off': 'Estimeret afkast: 7% om året, før inflation',
-      'infl-desc-on': 'Estimeret afkast: 5% om året, efter inflation (ECB\'s inflationsmål 2%)',
+      'infl-desc-off': 'Estimeret afkast: <span data-rate="nominal">7%</span> om året, før inflation',
+      'infl-desc-on': 'Estimeret afkast: <span data-rate="real">5%</span> om året, efter inflation (ECB\'s inflationsmål 2%)',
       'infl-warning': '<strong>Beløbene er i fremtidige kroner — ikke i nutidens købekraft.</strong> Med 2% inflation om året er 1 mio. kr. i år {year} kun ca. {amount} værd i dagens penge. Vælg <em>Med inflation</em> ovenfor for at se værdierne i nutidens købekraft.',
       'js-total40': 'Samlet portefølje som {age}-årig',
       'js-total-invested': 'Totalt indbetalt',
@@ -1226,7 +1287,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       'js-age-err-range-target': 'Målalderen skal være mellem 20 og 70 år. Derfor kan der ikke vises et resultat. Ret målalderen.',
       'js-err-other-button': 'Årene under knappen {knap} skal rettes. Derfor kan der ikke vises et resultat. Tryk på knappen {knap}, og ret feltet med beskeden.',
       'js-err-other-age': 'Et felt under knappen {knap} skal rettes. Derfor kan der ikke vises et resultat. Tryk på knappen {knap}, og ret feltet med beskeden.',
-      'js-age-err-nan': 'Feltet {field} indeholder ikke en alder. Derfor kan der ikke vises et resultat. Skriv alderen med tal, fx {ex}.',
+      'js-age-err-nan': 'Feltet "{field}" indeholder ikke en alder. Derfor kan der ikke vises et resultat. Skriv alderen med tal, fx {ex}.',
       'js-from-age-err-young': 'Alderen i "{field}" er lavere end din alder ({a}). Derfor kan der ikke vises et resultat. Ret alderen til {a} eller højere.',
       'js-from-age-err-old': 'Alderen i "{field}" skal være under målalderen ({target}), altså højst {max}. Derfor kan der ikke vises et resultat. Ret alderen, eller hæv målalderen.',
       'js-age-year': 'år {year}',
@@ -1278,6 +1339,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     document.querySelectorAll('[data-i18n]').forEach(function(el) {
       el.innerHTML = t(el.getAttribute('data-i18n'));
     });
+    nameStepButtons();
     document.getElementById('btn-sv').classList.toggle('active', lang === 'sv');
     document.getElementById('btn-da').classList.toggle('active', lang === 'da');
     document.getElementById('btn-sv').setAttribute('aria-pressed', lang === 'sv' ? 'true' : 'false');
@@ -1338,6 +1400,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   var RATE_REAL    = 0.05;
   var useInflation = false;
   var RATE = RATE_NOMINAL;
+
+  // A rate as the visitor reads it: 0.07 -> "7%", 0.035 -> "3,5%" (the same in Swedish and Danish).
+  function rateText(rate) { return String(Math.round(rate * 10000) / 100).replace('.', ',') + '%'; }
+  // Every element marked data-rate="nominal|real|swr" shows the number of that constant.
+  // A number that already reads right is left alone: writing it anew replaces the text under a
+  // pressed inflation button, and WebKit (Safari, iPad) then drops that button's click.
+  function fillRates(root) {
+    (root || document).querySelectorAll('[data-rate]').forEach(function(el) {
+      var kind = el.getAttribute('data-rate');
+      var text = rateText(kind === 'real' ? RATE_REAL : kind === 'swr' ? swrRate : RATE_NOMINAL);
+      if (el.textContent !== text) el.textContent = text;
+    });
+  }
   var NET_FACTOR = 0.74; // nettolön ≈ 74% av bruttolön (Sverige, inkl. jobbskatteavdrag)
   var NET_FACTOR_DA = 0.55; // udbetalt løn ≈ 55% af Danmarks Statistiks tal (Danmark)
   var LON_EARLIEST_AGE = 23; // Lön is suggested from this age at the earliest
@@ -1467,6 +1542,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     else if (START_AGE > LON_EARLIEST_AGE) hint = t('js-hint-lon-now').replace('{a}', START_AGE);
     else hint = t('js-hint-lon').replace('{n}', LON_EARLIEST_AGE);
     document.getElementById('fromHintSc2').textContent = hint;
+    refreshStepButtons();
   }
 
   // The age under each year field of Sommarjobb and Engångsbelopp, worked out from the typed year:
@@ -1482,14 +1558,142 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       document.getElementById(pair[1]).textContent = text;
     });
+    refreshStepButtons();
+  }
+
+  // -- "−" AND "+" BESIDE A FIELD ---------------------------------------------------------------
+  // Each field with the two buttons (ids: the field's id + "-minus" and "-plus"): the key of its name
+  // on screen and of the words that say which way a press goes, the row its message stands in, how
+  // its value is read, the first and last value a press may give ([first, last]), the value a press
+  // writes into a field without one, and what the page must read or note from the field before it
+  // calculates (null: the calculation reads the field itself). The range is where the next value
+  // gives no blocking message: Startår up to Slutår and the target year; Slutår from Startår, with no
+  // limit above (after the target year it only warns; 9999 is the last four-digit year);
+  // Investeringsår before the target year. All of them from this year. A "från ålder" of Lön or
+  // Deltidsjobb steps from din alder (fromAgeRange); an age set with a press counts as typed
+  // unless it equals the suggestion (markFromAgeTyped), so a later change of din alder keeps it.
+  var STEP_FIELDS = {
+    startYearSc0: {
+      label: 'lbl-start', down: 'step-earlier', up: 'step-later', message: 'sc0-year-msg', parse: yearOf,
+      range: function() { return [CURRENT_YEAR, Math.min(sc0YearOf('endYearSc0', 'endYear'), AGE40_YEAR)]; },
+      suggestion: function() { return CURRENT_YEAR; },
+      read: readSc0Fields
+    },
+    endYearSc0: {
+      label: 'lbl-end', down: 'step-earlier', up: 'step-later', message: 'sc0-year-msg', parse: yearOf,
+      range: function() { return [Math.max(CURRENT_YEAR, sc0YearOf('startYearSc0', 'startYear')), 9999]; },
+      suggestion: function() { return CURRENT_YEAR; },
+      read: readSc0Fields
+    },
+    lumpYearSc3: {
+      label: 'lbl-lump-year', down: 'step-earlier', up: 'step-later', message: 'sc3-year-msg', parse: yearOf,
+      range: function() { return [CURRENT_YEAR, AGE40_YEAR - 1]; },
+      suggestion: function() { return CURRENT_YEAR; },
+      read: null
+    },
+    fromAgeSc2: {
+      label: 'lbl-from-lon', down: 'step-lower', up: 'step-higher', message: 'monthly-year-msg', parse: ageOf,
+      range: function() { return fromAgeRange(2); },
+      suggestion: function() { return defaultFromAge(2); },
+      read: function() { markFromAgeTyped(2); }
+    },
+    fromAgeSc1: {
+      label: 'lbl-from-dt', down: 'step-lower', up: 'step-higher', message: 'monthly-year-msg', parse: ageOf,
+      range: function() { return fromAgeRange(1); },
+      suggestion: function() { return defaultFromAge(1); },
+      read: function() { markFromAgeTyped(1); }
+    }
+  };
+
+  // The ages a press may give in the "från ålder" field of Deltidsjobb (1) or Lön (2): from din
+  // alder up to the age before the target age, and before its "Slutålder" when that is a whole number.
+  function fromAgeRange(i) {
+    var last = TARGET_AGE - 1;
+    var stop = ageOf(document.getElementById('stopAgeSc' + i).value);
+    if (!isNaN(stop)) last = Math.min(last, stop - 1);
+    return [START_AGE, last];
+  }
+
+  // Sommarjobb's year as typed in its field, or its last year while the field holds none.
+  function sc0YearOf(id, key) {
+    var year = yearOf(document.getElementById(id).value);
+    return isNaN(year) ? scenarios[0][key] : year;
+  }
+
+  // Runs fn(button, field description, field, direction) for each "−" (direction -1) and "+" (1) on the page.
+  function eachStepButton(fn) {
+    Object.keys(STEP_FIELDS).forEach(function(id) {
+      [['-minus', -1], ['-plus', 1]].forEach(function(pair) {
+        var button = document.getElementById(id + pair[0]);
+        if (button) fn(button, STEP_FIELDS[id], document.getElementById(id), pair[1]);
+      });
+    });
+  }
+
+  // Each button's name: the field's name on screen and which way a press goes, in the page's
+  // language ("Startår ett år tidigare"). The markup carries the Swedish names.
+  function nameStepButtons() {
+    eachStepButton(function(button, step, field, direction) {
+      button.setAttribute('aria-label', t(step.label) + ' ' + t(direction < 0 ? step.down : step.up));
+    });
+  }
+
+  // A button whose next value would be outside the range says so with aria-disabled (never the
+  // disabled attribute, so it stays in the Tab order); a value already outside keeps the button
+  // towards the range. A field with no value: both buttons can step. Follows each key in the fields
+  // and ages, each calculation and the language (all of them pass through here).
+  function refreshStepButtons() {
+    eachStepButton(function(button, step, field, direction) {
+      var value = step.parse(field.value);
+      var range = step.range();
+      var blocked = !isNaN(value) && (direction < 0 ? value - 1 < range[0] : value + 1 > range[1]);
+      if (blocked) button.setAttribute('aria-disabled', 'true');
+      else button.removeAttribute('aria-disabled');
+    });
+  }
+
+  // A press moves the field one step (a field without a value gets the suggestion, held inside the
+  // field's range, so it never lands on a value that stops the result) and counts as
+  // leaving the field being typed in, so the check and the calculation run once, when the press
+  // ends: a field's own leave handler calculates, and when no field was left (or leaving it did
+  // not calculate) the press does. The buttons keep the focus where it was on a mouse press
+  // (onmousedown), so nothing moves under the pointer before the release. A blocked button does nothing.
+  function stepField(id, direction) {
+    var button = document.getElementById(id + (direction < 0 ? '-minus' : '-plus'));
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    var step = STEP_FIELDS[id];
+    var field = document.getElementById(id);
+    var value = step.parse(field.value);
+    var range = step.range();
+    field.value = isNaN(value) ? Math.min(Math.max(step.suggestion(), range[0]), range[1]) : value + direction;
+    if (step.read) step.read();
+    var runs = calcRuns;
+    leaveFocusedInput();
+    if (calcRuns === runs) calcGrowth();
+    announceStep(id);
+  }
+
+  // Screen readers hear the field's name and its new value, and the message under the fields when
+  // there is one, in the page's language.
+  function announceStep(id) {
+    var step = STEP_FIELDS[id];
+    var text = t(step.label) + ' ' + document.getElementById(id).value;
+    var message = document.getElementById(step.message).textContent;
+    document.getElementById('step-live').textContent = message ? text + '. ' + message : text;
   }
 
   // Typing in a "från ålder" field: the year under it follows each key; the check and the numbers
   // wait until the field is left. An age equal to the suggestion, or no text at all, counts as not typed.
   function onFromAgeInput(i) {
+    markFromAgeTyped(i);
+    showFromAgeLines();
+  }
+
+  // The one rule for "typed" in a "från ålder" field, for typing and for the −/+ buttons alike: the
+  // field counts as typed when it holds text that differs from the suggestion.
+  function markFromAgeTyped(i) {
     var text = document.getElementById('fromAgeSc' + i).value.trim();
     fromAgeTyped[i] = text !== '' && text !== String(defaultFromAge(i));
-    showFromAgeLines();
   }
 
   function onFromAgeLeave() {
@@ -1742,13 +1946,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   // Sommarjobb's fields are read as typed and never rewritten; a year field without a four-digit
   // year keeps the last year, and the check names the field instead.
-  function onSc0LumpChange() {
+  function readSc0Fields() {
     var amt   = parseFloat(document.getElementById('lumpSumSc0').value) || 0;
     var start = yearOf(document.getElementById('startYearSc0').value);
     var end   = yearOf(document.getElementById('endYearSc0').value);
     scenarios[0].amount = amt;   // annual deposit (once per year)
     if (!isNaN(start)) scenarios[0].startYear = start;
     if (!isNaN(end))   scenarios[0].endYear   = end;
+  }
+
+  function onSc0LumpChange() {
+    readSc0Fields();
     calcGrowth();
   }
 
@@ -1909,8 +2117,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     var startText  = document.getElementById('currentAge').value.trim();
     var targetText = document.getElementById('targetAge').value.trim();
     var start = Number(startText), target = Number(targetText);
+    var notWhole = function(text) { return text !== '' && !/^-?\d+$/.test(text); };
+    if (notWhole(startText)) {
+      return fieldMessage('currentAge', 2, t('js-age-err-nan').replace('{field}', t('lbl-current-age')).replace('{ex}', 18));
+    }
     if (!/^\d+$/.test(startText) || start < 10 || start > 60) {
       return fieldMessage('currentAge', 2, t('js-age-err-range-start'));
+    }
+    if (notWhole(targetText)) {
+      return fieldMessage('targetAge', 2, t('js-age-err-nan').replace('{field}', t('lbl-target-age')).replace('{ex}', 40));
     }
     if (!/^\d+$/.test(targetText) || target < 20 || target > 70) {
       return fieldMessage('targetAge', 2, t('js-age-err-range-target'));
@@ -1937,7 +2152,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // A period of a button (0 Sommarjobb, 1 Deltidsjobb, 2 Lön). Sommarjobb may start and end in the
   // same year, the others need a later end year. The start year must still count: Sommarjobb up to
   // the target year, the others before it. An end year after the target year is a warning under
-  // Slutår. Null when the period fits. Deltidsjobb's and Lön's years are worked out from a "från
+  // Slutår, and only when the button's amount is above 0 kr (with nothing paid in there is nothing
+  // to warn about). Null when the period fits. Deltidsjobb's and Lön's years are worked out from a "från
   // ålder" that fromAgeMessage has passed, so for them this is only a guard.
   function periodMessage(button, startYear, endYear, startId, endId) {
     var sameYearAllowed = button === 0;
@@ -1949,7 +2165,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return fieldMessage(startId, 2, t('js-year-err-start-target')
         .replace('{max}', lastStart).replace('{age}', TARGET_AGE).replace('{ty}', AGE40_YEAR));
     }
-    if (endYear > AGE40_YEAR) {
+    if (endYear > AGE40_YEAR && scenarios[button].amount > 0) {
       return fieldMessage(endId, 1, t('js-year-warn-after-target')
         .replace('{end}', endYear).replace(/\{ty\}/g, AGE40_YEAR).replace('{age}', TARGET_AGE));
     }
@@ -1996,7 +2212,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       return fieldMessage(id, 2, t('js-stop-age-err-low').replace('{from}', from)
         .replace('{field}', t(i === 1 ? 'lbl-from-dt' : 'lbl-from-lon')));
     }
-    if (stop > TARGET_AGE) {
+    if (stop > TARGET_AGE && scenarios[i].amount > 0) {
       return fieldMessage(id, 1, t('js-stop-age-warn').replace('{stop}', stop).replace(/\{target\}/g, TARGET_AGE));
     }
     return null;
@@ -2120,6 +2336,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     // ålder" fields and their hints would state an age or year worked out from the limited age:
     // they are hidden (the lines keep their space).
     var ageMessageShows = !!document.getElementById('age-msg').textContent;
+    if (ageMessageShows) {
+      ['fromAgeSc1', 'fromAgeSc2'].forEach(function(id) {
+        var field = document.getElementById(id);
+        var kept = (field.getAttribute('aria-describedby') || '').split(' ').filter(function(ref) {
+          return ref && ref !== FIELD_DESCRIPTIONS[id].split(' ')[0] && ref !== FIELD_DESCRIPTIONS[id].split(' ')[1];
+        });
+        if (kept.length) field.setAttribute('aria-describedby', kept.join(' '));
+        else field.removeAttribute('aria-describedby');
+      });
+    }
     document.getElementById('age-desc').classList.toggle('age-limited-hidden', ageMessageShows);
     document.getElementById('inflation-warning').classList.toggle('age-limited-hidden', ageMessageShows);
     document.querySelectorAll('.year-under, #monthly-fields-inner .follows, #fromHintSc1, #fromHintSc2').forEach(function(el) {
@@ -2189,7 +2415,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return checkYearsAndAges().block;
   }
 
+  // How many times the page has calculated, so a press on "−" or "+" can tell whether leaving a field
+  // already did (stepField).
+  var calcRuns = 0;
+
   function calcGrowth() {
+    calcRuns++;
+    fillRates();
     readCurrentScenario();
     readFromAges();
     showFromAgeLines();
@@ -2360,7 +2592,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         '<div class="result-label">' + t('js-only') + ' ' + t('sc' + selectedButton + '-tag') + ' · ' + t('js-value-at') + ' ' + cardEnd + ' (' + savingLabel + ')</div>' +
         '<div class="result-big">' + fmt(value) + '</div>' +
         '<div class="result-detail">' + t('js-paid-in') + ': <strong>' + fmt(invested) + '</strong> &nbsp;·&nbsp; ' + t('js-return') + ': <span style="white-space:nowrap;"><span style="color:#b7f5c8;font-weight:700;">' + fmt(gain) + '</span>&nbsp;(+' + gainPct + '%)</span></div>' +
-        (useLump() && _ld.amount > 0 ? '<div style="margin-top:4px;font-size:11px;opacity:0.8;">' + (currentLang==='da' ? 'Inkl. engangsbeløb ' : 'Inkl. engångsbelopp ') + fmt(_ld.amount) + ' (' + _ld.year + ')</div>' : '') +
+        (useLump() && _ld.amount > 0 ? '<div style="margin-top:4px;font-size:11px;opacity:0.8;">' + (currentLang==='da' ? 'Inkl. engangsbeløb ' : 'Inkl. engångsbelopp ') + fmt(_ld.amount) + ' i ' + yearsWithAges(_ld.year, _ld.year) + '</div>' : '') +
         leftOutHTML +
       '</div>' +
 
@@ -2462,7 +2694,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           ? '✅ Porteføljen dækker fuldt ud — og vokser fortsat, hvis afkastet holder.'
           : '✅ Portföljen täcker fullt ut — och fortsätter växa om avkastningen håller.')
       : (emoji + ' <strong style="color:' + color + ';">' + pctCovered + '%</strong> ' +
-          (currentLang==='da' ? 'af ønsket beløb dækkes af 4%-udbetalingen' : 'av önskat belopp täcks av 4%-uttaget'));
+          (currentLang==='da' ? 'af ønsket beløb dækkes af ' + rateText(swrRate) + '-udbetalingen' : 'av önskat belopp täcks av ' + rateText(swrRate) + '-uttaget'));
     var swrLabel = (swrRate===0.04)
       ? (currentLang==='da' ? '4%-reglen' : '4%-regeln')
       : (currentLang==='da' ? '3,5%-reglen (konservativ)' : '3,5%-regeln (konservativ)');
@@ -2609,10 +2841,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var _pd       = getLumpData();
       var lump      = _pd.amount;
       var lumpYear  = _pd.year;
-      var swrLabel  = '4%';
+      var swrLabel  = rateText(swrRate);
       var inflLabel = useInflation
-        ? (currentLang==='da' ? '5% afkast efter inflation' : '5% avkastning efter inflation')
-        : (currentLang==='da' ? '7% afkast før inflation' : '7% avkastning före inflation');
+        ? rateText(RATE_REAL) + (currentLang==='da' ? ' afkast efter inflation' : ' avkastning efter inflation')
+        : rateText(RATE_NOMINAL) + (currentLang==='da' ? ' afkast før inflation' : ' avkastning före inflation');
       var da = currentLang === 'da';
       var perMonth = t('js-per-month');
       var today = new Date();
@@ -2772,7 +3004,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               '<path d="' + path4 + '" fill="none" stroke="#2d6a4f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
               // Legend
               '<rect x="' + padL + '" y="' + (padT+2) + '" width="8" height="8" rx="2" fill="#2d6a4f"/>' +
-              '<text x="' + (padL+11) + '" y="' + (padT+9) + '" font-size="8" fill="#2d6a4f">' + (da?'4%-udbetaling':'4%-uttag') + '</text>' +
+              '<text x="' + (padL+11) + '" y="' + (padT+9) + '" font-size="8" fill="#2d6a4f">' + (da?rateText(swrRate)+'-udbetaling':rateText(swrRate)+'-uttag') + '</text>' +
               '<rect x="' + (padL+(da?68:60)) + '" y="' + (padT+2) + '" width="8" height="8" rx="2" fill="#2c5aa0"/>' +
               '<text x="' + (padL+(da?79:71)) + '" y="' + (padT+9) + '" font-size="8" fill="#2c5aa0">' + (da?'Ønsket udbetaling':'Önskat uttag') + '</text>' +
               // Zero crossing markers
@@ -2835,6 +3067,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           '</div>';
         })();
 
+      fillRates(panel);
       showPrintPanel(panel);
       if (window.matchMedia && !window.matchMedia('(pointer: coarse)').matches) {
         if (pendingPrintTimer !== null) clearTimeout(pendingPrintTimer);
