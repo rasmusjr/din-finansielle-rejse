@@ -2711,7 +2711,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     var desiredMonthly = parseFloat(document.getElementById('swrMonthly').value) || 20000;
     var annualWithdrawal = portfolioAt40 * swrRate;
     var monthlyFromPortfolio = annualWithdrawal / 12;
+    var coveredByRule = Math.round(monthlyFromPortfolio) >= desiredMonthly;
     var pctCovered = Math.round((monthlyFromPortfolio / desiredMonthly) * 100);
+    if (!coveredByRule) pctCovered = Math.min(pctCovered, 99);
 
     var run = runwayRun(portfolioAt40, desiredMonthly);
     var runwayYears = run.runwayYears;
@@ -2722,19 +2724,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     var lastsShrinksText = lastsButShrinks ? t('swr-lasts-shrinks-card') : '';
 
     // ── RESULT CARD CALCULATIONS ──────────────────────────────────
-    var color = neverDepleted ? 'var(--green)' : pctCovered >= 75 ? '#7a5c10' : '#c0392b';
-    var emoji = neverDepleted ? '✅' : pctCovered >= 75 ? '⚠️' : '❌';
-    var coverageText = lastsButShrinks
+    var showCoverage = !coveredByRule || !neverDepleted;
+    var color = !showCoverage ? 'var(--green)' : pctCovered >= 75 ? '#7a5c10' : '#c0392b';
+    var emoji = !showCoverage ? '✅' : pctCovered >= 75 ? '⚠️' : '❌';
+    var coverageText = showCoverage
+      ? (emoji + ' <strong style="color:' + color + ';">' + pctCovered + '%</strong> ' +
+          t('swr-card-covered').replace('{rate}', rateText(swrRate)))
+      : lastsButShrinks
       ? '✅ ' + lastsShrinksText
-      : neverDepleted
-      ? '✅ ' + t('swr-card-grows')
-      : (emoji + ' <strong style="color:' + color + ';">' + pctCovered + '%</strong> ' +
-          t('swr-card-covered').replace('{rate}', rateText(swrRate)));
+      : '✅ ' + t('swr-card-grows');
     var swrLabel = (swrRate===0.04)
       ? (currentLang==='da' ? '4%-reglen' : '4%-regeln')
       : (currentLang==='da' ? '3,5%-reglen (konservativ)' : '3,5%-regeln (konservativ)');
     var surplusText = lastsButShrinks
-      ? ''
+      ? (showCoverage ? '✅ ' + lastsShrinksText : '')
       : neverDepleted
       ? '✅ ' + t('swr-surplus-grows')
       : '⚠️ ' + t('swr-surplus-empty').replace('{age}', depletedAge);
@@ -2782,7 +2785,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             '<div style="font-family:Fraunces,serif;font-size:22px;font-weight:800;color:var(--ink);line-height:1;">' + fmt(desiredMonthly) + '<span style="font-size:12px;font-weight:400;">' + t('js-per-month') + '</span></div>' +
           '</div>' +
         '</div>' +
-        (neverDepleted ? '' :
+        (!showCoverage ? '' :
           '<div style="background:var(--sand);border-radius:8px;height:8px;margin-bottom:8px;overflow:hidden;">' +
             '<div style="height:100%;width:' + Math.min(pctCovered,100) + '%;background:' + color + ';border-radius:8px;transition:width 0.3s;"></div>' +
           '</div>') +
