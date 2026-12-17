@@ -446,6 +446,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     padding: 24px 20px 48px;
     font-family: Georgia, serif;
     color: #1a1a1a;
+    outline: none;
   }
   .lang-switch { position:absolute; top:20px; right:20px; z-index:10; display:flex; gap:6px; }
   .lang-btn { background:rgba(255,255,255,0.1); border:1.5px solid rgba(255,255,255,0.3); color:white; border-radius:8px; padding:8px 12px; min-height:44px; font-size:12px; font-family:inherit; font-weight:500; cursor:pointer; transition:all 0.15s; display:flex; align-items:center; }
@@ -961,7 +962,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   <!-- PRINT BUTTON -->
   <div style="text-align:center;margin-top:28px;margin-bottom:16px;">
-    <button onclick="printGoalDoc()" onmousedown="event.preventDefault()"
+    <button id="print-open" onclick="printGoalDoc()" onmousedown="event.preventDefault()"
       style="background:var(--green);color:white;border:none;border-radius:12px;padding:14px 28px;font-size:15px;font-family:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:10px;">
       🖨️ <span data-i18n="print-btn">Skriv ut mitt mål-dokument</span>
     </button>
@@ -999,6 +1000,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       's1-c3-title': 'Sätt dina investeringar på autopilot',
       's1-c3-text': 'Försök inte hitta de bästa enskilda aktierna — på sikt slår de allra flesta proffs inte marknaden. Investera istället i hela världen genom en enda börshandlad fond (ETF) med låg avgift. Ett exempel är Amundi Prime All Country World UCITS ETF (kortnamn: WEBG): 0,07% avgift per år, över 3 000 bolag i hela världen. Med ett automatiskt månadsköp behöver du sedan göra väldigt lite.',
       's1-c2-text': 'ISK är perfekt för nybörjare: du betalar en låg schablonskatt istället för skatt på varje vinst, och du slipper deklarera varje enskild affär. Från 2026 är de första 300 000 kr per person (ISK och kapitalförsäkring sammanlagt) skattefria. <em>Obs: schablonskatten betalas även år då marknaden gick ner, men bara på det som överstiger 300 000 kr. Flyttar du till Danmark ändras beskattningen av ditt ISK, och Danmark beskattar dina fonder enligt danska regler. Fråga Skatteverket och danska Skattestyrelsen innan du flyttar.</em>',
+      's1-c2-text-2027': 'ISK är perfekt för nybörjare: du betalar en låg schablonskatt istället för skatt på varje vinst, och du slipper deklarera varje enskild affär. Från 2026 är de första 300 000 kr per person (ISK och kapitalförsäkring sammanlagt) skattefria. <em>Obs: schablonskatten betalas även år då marknaden gick ner, men bara på det som överstiger 300 000 kr. Flyttar du till Danmark ändras beskattningen av ditt ISK, och Danmark beskattar dina fonder enligt danska regler. Fråga Skatteverket och danska Skattestyrelsen innan du flyttar.</em>',
       's1-c4-title': 'Glöm inte tjänstepensionen',
       's1-c4-text': 'Har din arbetsgivare kollektivavtal får du tjänstepension — oftast 4,5–6% av lönen, i flera avtal först från 22–25 års ålder. Det är gratis pengar som investeras åt dig. Se till att du vet var pengarna placeras och välj ett alternativ med låga avgifter.',
       's2-title': 'Din strategi — frihet vid 40 år',
@@ -1073,6 +1075,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       'swr-label-on': 'Månatligt uttag när du slutat sätta in pengar',
       'swr-desc-4pct': '4%-regeln: att ta ut <span data-rate="swr">4%</span> av portföljen per år har historiskt oftast räckt i 30 år (Trinity-studien, USA).',
       'swr-isk-note': '💡 Uttag från ISK är skattefria. Schablonskatten (2026: 1,065% per år på det som överstiger 300 000 kr) betalas varje år och ingår inte i beräkningen.',
+      'swr-isk-note-2027': '💡 Uttag från ISK är skattefria. Schablonskatten (2027: 1,164% per år på det som överstiger 300 000 kr) betalas varje år och ingår inte i beräkningen.',
       'swr-input-label': 'Önskat uttag per månad (kr)',
       'swr-ref-label': 'Riktmärke (eget antagande)',
       'swr-ref-text': 'Bekvämt liv: ca 20&nbsp;000–25&nbsp;000 kr/mån (ensamstående)',
@@ -1131,7 +1134,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       'js-age-err-range-target': 'Målåldern måste vara mellan 20 och 70 år. Därför kan inget resultat visas. Ändra målåldern.',
       'js-err-other-button': 'Åren under knappen {knap} behöver ändras. Därför kan inget resultat visas. Tryck på knappen {knap} och ändra fältet med meddelandet.',
       'js-err-other-age': 'Ett fält under knappen {knap} behöver ändras. Därför kan inget resultat visas. Tryck på knappen {knap} och ändra fältet med meddelandet.',
-      'js-age-err-nan': 'Fältet "{field}" innehåller ingen ålder. Därför kan inget resultat visas. Skriv åldern med siffror, t.ex. {ex}.',
+      'js-age-err-nan': 'Fältet "{field}" innehåller ingen ålder. Därför kan inget resultat visas. Skriv åldern som ett heltal, t.ex. {ex}.',
       'js-from-age-err-young': 'Åldern i "{field}" är lägre än din ålder ({a}). Därför kan inget resultat visas. Ändra åldern till {a} eller högre.',
       'js-from-age-err-old': 'Åldern i "{field}" måste vara under målåldern ({target}), alltså högst {max}. Därför kan inget resultat visas. Ändra åldern eller höj målåldern.',
       'js-age-year': 'år {year}',
@@ -1165,6 +1168,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       'js-legend3': 'Växer vidare när du slutat sätta in pengar',
       'js-coasting': 'Växer vidare — inga nya insättningar',
       'js-per-month': '/mån',
+      'js-per-year': '/år',
+      'js-lump-invested': 'investerat',
+      'js-magic-title': 'Magin med ränta-på-ränta:',
+      'js-magic-text': 'Med {rate}% per år växer portföljen på 10 år med ca. {growth}% — utan att du sätter in en enda krona till. Ju större din portfölj blir, desto mer pengar tjänar den åt dig helt av sig själv. Till slut växer portföljen mer på ett år än du kunde sätta in på flera. Därför är det så kraftfullt att börja tidigt.',
+      'js-deposits-one': 'årlig insättning',
+      'js-deposits-many': 'årliga insättningar',
+      'print-share-row': 'Investeringsandel',
+      'print-return-after': 'avkastning efter inflation',
+      'print-return-before': 'avkastning före inflation',
       's5-warning': 'MSCI World är ett globalt aktieindex som följer ~1 300 av världens största börsbolag i 23 länder — i praktiken hela den utvecklade världen i en enda fond. Det har gett ~8–9% per år i USD sedan 1987, före avgifter — trots krascher.',
       'mantra': '"Börja enkelt, tänk långsiktigt, och låt <em>tiden</em> arbeta för dig."',
       'mantra-sub': 'Den viktigaste investeringen du kan göra nu: att börja.',
@@ -1180,6 +1192,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       's1-c1-text': '<strong>Nordnet</strong> og <strong>Saxo</strong> er eksempler på udbydere i Danmark, hvor du kan oprette en aktiesparekonto og købe ETF\'er på den. Se selv på gebyrer og app, før du vælger.',
       's1-c2-title': 'Brug en aktiesparekonto',
       's1-c2-text': 'På en aktiesparekonto betaler du 17% i skat af afkastet hvert år, også af gevinst på det, du ikke har solgt endnu. Der er et loft over, hvor meget du i alt må sætte ind: 174.200 kr. i 2026. Vokser værdien over loftet, skal du ikke sælge noget. <em>Obs: når loftet er nået, må du investere videre uden for kontoen, hvor afkastet beskattes med 27% op til 79.400 kr. om året (enlig, 2026) og 42% derover.</em> Du kan have én aktiesparekonto, og du skal være fuldt skattepligtig i Danmark.',
+      's1-c2-text-2027': 'På en aktiesparekonto betaler du 17% i skat af afkastet hvert år, også af gevinst på det, du ikke har solgt endnu. Der er et loft over, hvor meget du i alt må sætte ind: 179.300 kr. i 2027. Vokser værdien over loftet, skal du ikke sælge noget. <em>Obs: når loftet er nået, må du investere videre uden for kontoen, hvor afkastet beskattes med 27% op til 89.600 kr. om året (enlig, 2027) og 42% derover.</em> Du kan have én aktiesparekonto, og du skal være fuldt skattepligtig i Danmark.',
       's1-c3-title': 'Sæt dine investeringer på autopilot',
       's1-c3-text': 'Forsøg ikke at finde de bedste enkeltaktier — på sigt slår langt de fleste professionelle ikke markedet. Investér i stedet i hele verden via én enkelt børshandlet fond (ETF) med lav omkostning. Et eksempel er Amundi Prime All Country World UCITS ETF (kortnavn: WEBG): ca. 0,07% om året, med selskaber fra hele verden. Med et automatisk månedligt køb skal du derefter gøre meget lidt.',
       's1-c4-title': 'Glem ikke din arbejdsmarkedspension',
@@ -1257,6 +1270,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       'swr-label-on': 'Månedlig udbetaling, når du er stoppet med at indbetale',
       'swr-desc-4pct': '4%-reglen: at hæve <span data-rate="swr">4%</span> af porteføljen om året har historisk oftest holdt i 30 år (Trinity-studiet, USA).',
       'swr-isk-note': '💡 Udbetalinger fra en aktiesparekonto koster ingen ekstra skat, fordi skatten betales løbende: 17% af afkastet hvert år. Det gælder kun penge på kontoen. Resten beskattes efter de almindelige regler. Den skat er ikke regnet med her.',
+      'swr-isk-note-2027': '💡 Udbetalinger fra en aktiesparekonto koster ingen ekstra skat, fordi skatten betales løbende: 17% af afkastet hvert år. Det gælder kun penge på kontoen. Resten beskattes efter de almindelige regler. Den skat er ikke regnet med her.',
       'swr-input-label': 'Ønsket udbetaling om måneden (kr.)',
       'swr-ref-label': 'Pejlemærke (egen antagelse)',
       'swr-ref-text': 'Et groft bud på et komfortabelt liv: ca. 20.000–25.000 kr./md. (enlig)',
@@ -1315,7 +1329,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       'js-age-err-range-target': 'Målalderen skal være mellem 20 og 70 år. Derfor kan der ikke vises et resultat. Ret målalderen.',
       'js-err-other-button': 'Årene under knappen {knap} skal rettes. Derfor kan der ikke vises et resultat. Tryk på knappen {knap}, og ret feltet med beskeden.',
       'js-err-other-age': 'Et felt under knappen {knap} skal rettes. Derfor kan der ikke vises et resultat. Tryk på knappen {knap}, og ret feltet med beskeden.',
-      'js-age-err-nan': 'Feltet "{field}" indeholder ikke en alder. Derfor kan der ikke vises et resultat. Skriv alderen med tal, fx {ex}.',
+      'js-age-err-nan': 'Feltet "{field}" indeholder ikke en alder. Derfor kan der ikke vises et resultat. Skriv alderen som et helt tal, fx {ex}.',
       'js-from-age-err-young': 'Alderen i "{field}" er lavere end din alder ({a}). Derfor kan der ikke vises et resultat. Ret alderen til {a} eller højere.',
       'js-from-age-err-old': 'Alderen i "{field}" skal være under målalderen ({target}), altså højst {max}. Derfor kan der ikke vises et resultat. Ret alderen, eller hæv målalderen.',
       'js-age-year': 'år {year}',
@@ -1349,6 +1363,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       'js-legend3': 'Vokser videre, når du er stoppet',
       'js-coasting': 'Vokser videre — ingen nye indbetalinger',
       'js-per-month': '/md.',
+      'js-per-year': '/år',
+      'js-lump-invested': 'investeret',
+      'js-magic-title': 'Magien ved rentes rente:',
+      'js-magic-text': 'Med {rate}% om året vokser porteføljen på 10 år med ca. {growth}% — uden at du sætter en eneste krone mere ind. Jo større din portefølje bliver, jo flere penge tjener den til dig helt af sig selv. Til sidst vokser porteføljen mere på ét år end du kunne sætte ind på flere. Derfor er det så kraftfuldt at starte tidligt.',
+      'js-deposits-one': 'årlig indbetaling',
+      'js-deposits-many': 'årlige indbetalinger',
+      'print-share-row': 'Investeringsandel',
+      'print-return-after': 'afkast efter inflation',
+      'print-return-before': 'afkast før inflation',
       's5-warning': 'MSCI World er et globalt aktieindeks der følger ~1.300 af verdens største børsnoterede selskaber i 23 lande — i praksis hele den udviklede verden i én enkelt fond. Det har givet ~8–9% om året i USD siden 1987, før gebyrer — på trods af krak.',
       'mantra': '"Start enkelt, tænk langsigtet, og lad <em>tiden</em> arbejde for dig."',
       'mantra-sub': 'Den vigtigste investering du kan gøre nu: at begynde.',
@@ -1357,8 +1380,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
   };
 
+  // Texts whose figures belong to a tax year: each key with the key holding each year's text, newest
+  // year first. The page shows the newest year that is not after its own year (CURRENT_YEAR, set once
+  // at load), so a year with no figures yet shows the latest known ones with their own year.
+  var YEAR_KEYS = {
+    'swr-isk-note': [[2027, 'swr-isk-note-2027'], [2026, 'swr-isk-note']],
+    's1-c2-text':   [[2027, 's1-c2-text-2027'],   [2026, 's1-c2-text']]
+  };
+  function yearKey(key) {
+    if (!Object.prototype.hasOwnProperty.call(YEAR_KEYS, key)) return key;
+    var years = YEAR_KEYS[key];
+    for (var i = 0; i < years.length; i++) {
+      if (years[i][0] <= CURRENT_YEAR) return years[i][1];
+    }
+    return key;
+  }
+
   var currentLang = 'sv';
-  function t(key) { return (translations[currentLang] && translations[currentLang][key]) || translations['sv'][key] || key; }
+  function t(key) { key = yearKey(key); return (translations[currentLang] && translations[currentLang][key]) || translations['sv'][key] || key; }
 
   function setLang(lang) {
     // A tap on a language button does not leave the field being typed in: leave it first
@@ -1418,7 +1457,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // Init — default to Polislön scenario
 
 
-  // This year by the visitor's clock, never before the year the page's own figures (tax rates, limits) are from.
+  // This year by the visitor's clock, never before 2026, the oldest year in YEAR_KEYS. Keep that floor at the oldest year there.
   function yearByClock() { return Math.max(2026, new Date().getFullYear()); }
   var CURRENT_YEAR = yearByClock();
   var TARGET_AGE = 40;
@@ -2080,7 +2119,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           '<div style="width:3px;height:28px;border-radius:2px;background:#4a7fd4;flex-shrink:0;"></div>' +
           '<div>' +
             '<div style="font-size:11px;font-weight:700;color:#2c5aa0;text-transform:uppercase;letter-spacing:0.06em;">' + t('sc3-tag') + '</div>' +
-            '<div style="font-size:11px;color:var(--muted);">' + yearsWithAges(_lrd.year, _lrd.year) + ' &nbsp;·&nbsp; ' + fmt(_lrd.amount) + (currentLang==='da' ? ' investeret' : ' investerat') + '</div>' +
+            '<div style="font-size:11px;color:var(--muted);">' + yearsWithAges(_lrd.year, _lrd.year) + ' &nbsp;·&nbsp; ' + fmt(_lrd.amount) + ' ' + t('js-lump-invested') + '</div>' +
           '</div>' +
         '</div>' +
         '<span style="font-size:14px;font-weight:700;color:var(--ink);">' + fmt(lumpValueAt(AGE40_YEAR)) + '</span>' +
@@ -2096,7 +2135,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             '<div style="font-size:11px;font-weight:700;color:' + c.tag + ';text-transform:uppercase;letter-spacing:0.06em;">' + t(sc.label) + '</div>' +
             '<div style="font-size:11px;color:var(--muted);">' + yearsWithAges(sc.startYear, sc.endYear) + ' &nbsp;·&nbsp; ' +
               (i === 0
-                ? fmt(sc.amount) + (currentLang==='da' ? '/år' : '/år')
+                ? fmt(sc.amount) + t('js-per-year')
                 : fmt(sc.amount) + t('js-per-month')) +
             '</div>' +
           '</div>' +
@@ -2597,17 +2636,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }).join('') +
       // Motivating helper text
       '<div style="margin-top:12px;background:#f3effc;border-left:3px solid var(--purple);border-radius:8px;padding:12px 14px;font-size:12px;color:#5b4a8a;line-height:1.55;">' +
-        '🪄 <strong>' + (currentLang==='da' ? 'Magien ved rentes rente:' : 'Magin med ränta-på-ränta:') + '</strong> ' +
-        (currentLang==='da'
-          ? 'Med ' + (RATE*100).toFixed(0) + '% om året vokser porteføljen på 10 år med ca. ' + Math.round((Math.pow(1+RATE,10)-1)*100) + '% — uden at du sætter en eneste krone mere ind. Jo større din portefølje bliver, jo flere penge tjener den til dig helt af sig selv. Til sidst vokser porteføljen mere på ét år end du kunne sætte ind på flere. Derfor er det så kraftfuldt at starte tidligt.'
-          : 'Med ' + (RATE*100).toFixed(0) + '% per år växer portföljen på 10 år med ca. ' + Math.round((Math.pow(1+RATE,10)-1)*100) + '% — utan att du sätter in en enda krona till. Ju större din portfölj blir, desto mer pengar tjänar den åt dig helt av sig själv. Till slut växer portföljen mer på ett år än du kunde sätta in på flera. Därför är det så kraftfullt att börja tidigt.') +
+        '🪄 <strong>' + t('js-magic-title') + '</strong> ' +
+        t('js-magic-text').replace('{rate}', (RATE*100).toFixed(0)).replace('{growth}', Math.round((Math.pow(1+RATE,10)-1)*100)) +
       '</div>';
 
     var depositCount = annualCount(startYear, cardEnd);
     var savingLabel = isAnnual
-      ? depositCount + ' ' + (currentLang==='da'
-          ? (depositCount === 1 ? 'årlig indbetaling' : 'årlige indbetalinger')
-          : (depositCount === 1 ? 'årlig insättning' : 'årliga insättningar'))
+      ? depositCount + ' ' + t(depositCount === 1 ? 'js-deposits-one' : 'js-deposits-many')
       : years + ' ' + t('js-years-saving');
 
     // What the card leaves out when the end year is after the target year.
@@ -2704,11 +2739,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       : '⚠️ ' + t('swr-run-empty').replace('{age}', run.depletedAge).replace('{year}', run.depletedYear);
   }
 
+  // The wanted monthly payout: the field's number when it is above 0, otherwise 20000.
+  function desiredMonthlyAmount() {
+    var typed = parseFloat((document.getElementById('swrMonthly') || {}).value);
+    return typed > 0 ? typed : 20000;
+  }
+
   function renderSwrResult(portfolioAt40) {
     var res = document.getElementById('swr-result');
     if (!showSwr || !res) return;
 
-    var desiredMonthly = parseFloat(document.getElementById('swrMonthly').value) || 20000;
+    var desiredMonthly = desiredMonthlyAmount();
     var annualWithdrawal = portfolioAt40 * swrRate;
     var monthlyFromPortfolio = annualWithdrawal / 12;
     var coveredByRule = Math.round(monthlyFromPortfolio) >= desiredMonthly;
@@ -2773,7 +2814,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     var leftWord = t('swr-left');
 
     res.innerHTML =
-      '<div style="background:white;border-radius:10px;padding:14px 16px;border-left:4px solid ' + color + ';margin-bottom:10px;">' +
+      '<div data-testid="swr-card" style="background:white;border-radius:10px;padding:14px 16px;border-left:4px solid ' + color + ';margin-bottom:10px;">' +
         '<div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin-bottom:8px;">' + swrLabel + ' · ' + fmt(portfolioAt40) + '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">' +
           '<div>' +
@@ -2821,12 +2862,30 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // ── PRINT FUNCTION ────────────────────────────────────────────
   var pendingPrintTimer = null;
 
+  (function() {
+    var panel = document.getElementById('print-panel');
+    if (!panel) return;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', 'print-title');
+    panel.setAttribute('tabindex', '-1');
+  })();
+
   function closePrintPanel() {
     var panel = document.getElementById('print-panel');
     if (!panel) return;
+    var wasOpen = panel.style.display === 'block';
     panel.style.display = 'none';
     if (pendingPrintTimer === null) panel.innerHTML = '';
+    var opener = document.getElementById('print-open');
+    if (wasOpen && opener) opener.focus({ preventScroll: true });
   }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape') return;
+    var panel = document.getElementById('print-panel');
+    if (panel && panel.style.display === 'block') closePrintPanel();
+  });
 
   function runPendingPrint() {
     pendingPrintTimer = null;
@@ -2843,6 +2902,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     panel.style.display = 'block';
     var calmScroll = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     panel.scrollIntoView({ behavior: calmScroll ? 'auto' : 'smooth' });
+    panel.focus({ preventScroll: true });
   }
 
   function printGoalDoc() {
@@ -2856,7 +2916,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           '<div id="print-close" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid #e9e4d9;">' +
             printCloseButtonHtml(currentLang === 'da') +
           '</div>' +
-          '<div style="font-size:14px;color:var(--muted);padding:16px;">' + yearMsg + '</div>';
+          '<div id="print-title" style="font-size:14px;color:var(--muted);padding:16px;">' + yearMsg + '</div>';
         showPrintPanel(errPanel);
         return;
       }
@@ -2867,14 +2927,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var sel       = document.getElementById('jobSelect');
       var jobName   = sel ? sel.options[sel.selectedIndex].text.split('—')[0].trim() : '';
       var monthly   = parseInt((document.getElementById('monthly') || {}).value) || 0;
-      var desired   = parseFloat((document.getElementById('swrMonthly') || {}).value) || 20000;
+      var desired   = desiredMonthlyAmount();
       var _pd       = getLumpData();
       var lump      = _pd.amount;
       var lumpYear  = _pd.year;
       var swrLabel  = rateText(swrRate);
       var inflLabel = useInflation
-        ? rateText(RATE_REAL) + (currentLang==='da' ? ' afkast efter inflation' : ' avkastning efter inflation')
-        : rateText(RATE_NOMINAL) + (currentLang==='da' ? ' afkast før inflation' : ' avkastning före inflation');
+        ? rateText(RATE_REAL) + ' ' + t('print-return-after')
+        : rateText(RATE_NOMINAL) + ' ' + t('print-return-before');
       var da = currentLang === 'da';
       var perMonth = t('js-per-month');
       var today = new Date();
@@ -2902,7 +2962,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         '</div>' +
 
         // Title
-        '<h1 style="color:#2d6a4f;font-family:Georgia,serif;font-size:22px;margin:0 0 2px;">' + (da?'Mit investeringsmål':'Mitt investeringsmål') + '</h1>' +
+        '<h1 id="print-title" style="color:#2d6a4f;font-family:Georgia,serif;font-size:22px;margin:0 0 2px;">' + (da?'Mit investeringsmål':'Mitt investeringsmål') + '</h1>' +
         '<div class="p1-gap" style="color:#6b6b5e;font-size:12px;margin-bottom:18px;">' + dateStr + '</div>' +
 
         // Goal box
@@ -2917,7 +2977,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         '<table class="p1-gap" style="width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px;">' +
           '<tr><td style="padding:6px 0;border-bottom:1px solid #e9e4d9;color:#6b6b5e;">' + (da?'Job / løn':'Yrke / lön') + '</td><td style="text-align:right;font-weight:600;border-bottom:1px solid #e9e4d9;">' + jobName + '</td></tr>' +
           (selectedButton === 2 ?
-            '<tr><td style="padding:6px 0;border-bottom:1px solid #e9e4d9;color:#6b6b5e;">' + 'Investeringsandel' + '</td><td style="text-align:right;font-weight:600;border-bottom:1px solid #e9e4d9;">' + savePct + '% ' + (da?'af nettoløn':'av nettolön') + '</td></tr>' : '') +
+            '<tr><td style="padding:6px 0;border-bottom:1px solid #e9e4d9;color:#6b6b5e;">' + t('print-share-row') + '</td><td style="text-align:right;font-weight:600;border-bottom:1px solid #e9e4d9;">' + savePct + '% ' + (da?'af nettoløn':'av nettolön') + '</td></tr>' : '') +
           '<tr><td style="padding:6px 0;border-bottom:1px solid #e9e4d9;color:#7c5cbf;font-weight:600;">🟣 ' + (da?'Løn':'Lön') + '</td><td style="text-align:right;font-weight:600;border-bottom:1px solid #e9e4d9;color:#7c5cbf;">' + fmt(scenarios[2].amount) + perMonth + ' · ' + yearsWithAges(scenarios[2].startYear, scenarios[2].endYear) + '</td></tr>' +
           (scenarios[0].amount > 0 ?
             '<tr><td style="padding:6px 0;border-bottom:1px solid #e9e4d9;color:#2d6a4f;font-weight:600;">🟢 ' + (da?'Sommerferiejob':'Sommarjobb') + '</td><td style="text-align:right;font-weight:600;border-bottom:1px solid #e9e4d9;color:#2d6a4f;">' +
@@ -3068,7 +3128,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         // ── APPENDIX: full guide snapshot ──
         (function() {
-          function T(k) { return (translations[currentLang] && translations[currentLang][k]) || translations['sv'][k] || ''; }
+          function T(k) { k = yearKey(k); return (translations[currentLang] && translations[currentLang][k]) || translations['sv'][k] || ''; }
           function card(titleKey, textKey) {
             var ti = T(titleKey), tx = T(textKey);
             if (!ti && !tx) return '';
@@ -3118,6 +3178,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   document.getElementById('startYearSc0').value = CURRENT_YEAR;
   document.getElementById('endYearSc0').value   = CURRENT_YEAR + 4;
   document.getElementById('lumpYearSc3').value  = CURRENT_YEAR;
+  // The HTML holds the first year's texts; a later year's figures replace them at load. A language
+  // switch writes them through t() from then on.
+  document.querySelectorAll('[data-i18n]').forEach(function(el) {
+    var key = el.getAttribute('data-i18n');
+    if (yearKey(key) !== key) el.innerHTML = t(key);
+  });
   onSc0LumpChange(); // sync sc0 scenario years only
   selectScenario(2);
   onAgeChange();
