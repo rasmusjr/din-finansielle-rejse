@@ -1982,6 +1982,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     return fromYear + '–' + toYear + ' (' + fromAge + '–' + (START_AGE + (toYear - CURRENT_YEAR)) + ' år)';
   }
 
+  // An amount as typed: empty, not a number or negative all count as 0.
+  function amountOf(text) {
+    return Math.max(0, parseFloat(text) || 0);
+  }
+
   function readCurrentScenario() {
     var i = activeScenario;
     if (i < 0 || i > 2) return;
@@ -1989,7 +1994,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     var mf = document.getElementById('monthly-fields-inner');
     if (!mf || mf.style.display === 'none') return;
     var monthlyVal = document.getElementById('monthly').value.toString();
-    scenarios[i].amount = parseFloat(monthlyVal) || 0;
+    scenarios[i].amount = amountOf(monthlyVal);
   }
 
   // A year as typed: exactly four digits give the year, anything else gives NaN.
@@ -2018,7 +2023,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // Sommarjobb's fields are read as typed and never rewritten; a year field without a four-digit
   // year keeps the last year, and the check names the field instead.
   function readSc0Fields() {
-    var amt   = parseFloat(document.getElementById('lumpSumSc0').value) || 0;
+    var amt   = amountOf(document.getElementById('lumpSumSc0').value);
     var start = yearOf(document.getElementById('startYearSc0').value);
     var end   = yearOf(document.getElementById('endYearSc0').value);
     scenarios[0].amount = amt;   // annual deposit (once per year)
@@ -2739,10 +2744,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       : '⚠️ ' + t('swr-run-empty').replace('{age}', run.depletedAge).replace('{year}', run.depletedYear);
   }
 
-  // The wanted monthly payout: the field's number when it is above 0, otherwise 20000.
+  // The wanted monthly payout: the field's number when it would show as at least 1 kr. (0.5 or more), otherwise 20000.
   function desiredMonthlyAmount() {
     var typed = parseFloat((document.getElementById('swrMonthly') || {}).value);
-    return typed > 0 ? typed : 20000;
+    return typed >= 0.5 ? typed : 20000;
   }
 
   function renderSwrResult(portfolioAt40) {
@@ -2926,7 +2931,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var savePct   = (document.getElementById('savePct') || {}).value || 20;
       var sel       = document.getElementById('jobSelect');
       var jobName   = sel ? sel.options[sel.selectedIndex].text.split('—')[0].trim() : '';
-      var monthly   = parseInt((document.getElementById('monthly') || {}).value) || 0;
+      var monthly   = Math.trunc(amountOf((document.getElementById('monthly') || {}).value));
       var desired   = desiredMonthlyAmount();
       var _pd       = getLumpData();
       var lump      = _pd.amount;
